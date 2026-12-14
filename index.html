@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바이브 코딩 — 말로 만드는 소프트웨어</title>
+<meta name="description" content="바이브 코딩은 AI와 대화하며 아이디어를 곧바로 동작하는 소프트웨어로 바꾸는 새로운 개발 방식입니다.">
+<style>
+  :root{
+    --bg:#0b0b14;
+    --bg-soft:#11111e;
+    --surface:#171728;
+    --surface-2:#1e1e33;
+    --line:rgba(255,255,255,.09);
+    --text:#f2f2fa;
+    --muted:#a2a2bd;
+    --accent:#8b7bff;
+    --accent-2:#38d6c4;
+    --accent-3:#ff7ac6;
+    --grad:linear-gradient(120deg,#8b7bff 0%,#38d6c4 55%,#ff7ac6 100%);
+    --radius:20px;
+    --shadow:0 30px 80px -30px rgba(0,0,0,.7);
+    --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;word-break:keep-all;
+  }
+  img,svg{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .container{width:min(1140px,92%);margin-inline:auto}
+  section{padding:110px 0;position:relative}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* progress bar */
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--grad);z-index:200}
+
+  /* nav */
+  header{
+    position:fixed;inset:0 0 auto 0;z-index:100;transition:background .3s,border-color .3s,backdrop-filter .3s;
+    border-bottom:1px solid transparent;
+  }
+  header.scrolled{background:rgba(11,11,20,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;letter-spacing:-.02em}
+  .logo i{
+    width:28px;height:28px;border-radius:9px;background:var(--grad);display:grid;place-items:center;
+    font-style:normal;font-family:var(--mono);font-size:.8rem;color:#0b0b14;font-weight:800
+  }
+  .nav-links{display:flex;gap:34px;list-style:none;margin:0;padding:0;color:var(--muted);font-size:.95rem}
+  .nav-links a{transition:color .2s}
+  .nav-links a:hover,.nav-links a.active{color:var(--text)}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);font-weight:600;transition:transform .25s,box-shadow .25s,background .25s;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn.primary{background:var(--grad);color:#0b0b14;border:0;box-shadow:0 12px 30px -10px rgba(139,123,255,.7)}
+  .btn.primary:hover{box-shadow:0 18px 40px -10px rgba(139,123,255,.9)}
+  .btn.sm{padding:9px 20px;font-size:.9rem}
+  .menu-btn{display:none;background:none;border:0;width:40px;height:40px;position:relative}
+  .menu-btn span,.menu-btn span::before,.menu-btn span::after{
+    content:"";position:absolute;left:9px;width:22px;height:2px;background:var(--text);border-radius:2px;transition:.3s
+  }
+  .menu-btn span{top:19px}.menu-btn span::before{top:-7px;left:0}.menu-btn span::after{top:7px;left:0}
+  .menu-btn.open span{background:transparent}
+  .menu-btn.open span::before{transform:translateY(7px) rotate(45deg)}
+  .menu-btn.open span::after{transform:translateY(-7px) rotate(-45deg)}
+
+  /* hero */
+  .hero{padding:170px 0 110px;overflow:hidden}
+  .glow{position:absolute;border-radius:50%;filter:blur(110px);opacity:.45;pointer-events:none;z-index:0}
+  .glow.a{width:520px;height:520px;background:#6c58ff;top:-120px;left:-120px;animation:float 14s ease-in-out infinite}
+  .glow.b{width:440px;height:440px;background:#17b8a6;top:140px;right:-140px;animation:float 18s ease-in-out infinite reverse}
+  .glow.c{width:360px;height:360px;background:#d6489b;bottom:-160px;left:35%;opacity:.28;animation:float 16s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,30px)}}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative;z-index:1}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);font-size:.85rem;color:var(--muted);margin-bottom:26px
+  }
+  .badge b{width:8px;height:8px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 0 rgba(56,214,196,.6);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(56,214,196,0)}100%{box-shadow:0 0 0 0 rgba(56,214,196,0)}}
+  h1{font-size:clamp(2.5rem,5.6vw,4.4rem);line-height:1.15;letter-spacing:-.04em;margin:0 0 24px;font-weight:800}
+  .hero p.lead{font-size:clamp(1.05rem,1.6vw,1.2rem);color:var(--muted);max-width:30em;margin:0 0 36px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px}
+  .stats{display:flex;gap:40px;margin-top:52px;flex-wrap:wrap}
+  .stats strong{display:block;font-size:2rem;letter-spacing:-.03em;line-height:1.2}
+  .stats span{font-size:.88rem;color:var(--muted)}
+
+  /* terminal mockup */
+  .window{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;transform:perspective(1200px) rotateY(-6deg) rotateX(3deg);transition:transform .5s;
+  }
+  .window:hover{transform:perspective(1200px) rotateY(0) rotateX(0)}
+  .win-bar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.18)}
+  .win-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
+  .win-bar i:nth-child(2){background:#febc2e}.win-bar i:nth-child(3){background:#28c840}
+  .win-bar span{margin-left:10px;font-size:.78rem;color:var(--muted);font-family:var(--mono)}
+  .win-body{padding:22px;font-size:.88rem;min-height:340px}
+  .msg{margin-bottom:16px;padding:14px 16px;border-radius:14px;max-width:92%;opacity:0;transform:translateY(10px);transition:.5s}
+  .msg.show{opacity:1;transform:none}
+  .msg.me{background:rgba(139,123,255,.16);border:1px solid rgba(139,123,255,.3);margin-left:auto}
+  .msg.ai{background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .msg small{display:block;color:var(--muted);font-size:.72rem;margin-bottom:4px;font-family:var(--mono);letter-spacing:.04em}
+  .caret::after{content:"";display:inline-block;width:2px;height:1em;background:var(--accent-2);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .code{font-family:var(--mono);font-size:.78rem;color:#c9c9e6;line-height:1.7;margin-top:8px}
+  .code .k{color:#ff7ac6}.code .s{color:#38d6c4}.code .f{color:#8b7bff}.code .c{color:#6a6a8e}
+  .done{display:inline-flex;align-items:center;gap:6px;color:var(--accent-2);font-size:.8rem;margin-top:8px}
+
+  /* section heading */
+  .eyebrow{color:var(--accent-2);font-weight:700;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+  .sec-head{max-width:720px;margin-bottom:60px}
+  .sec-head.center{margin-inline:auto;text-align:center}
+  h2{font-size:clamp(1.9rem,3.8vw,3rem);line-height:1.25;letter-spacing:-.035em;margin:0 0 18px;font-weight:800}
+  .sec-head p{color:var(--muted);font-size:1.08rem;margin:0}
+
+  /* about */
+  .about{background:var(--bg-soft)}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .compare{padding:34px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+  .compare.new{background:linear-gradient(160deg,rgba(139,123,255,.18),rgba(56,214,196,.08));border-color:rgba(139,123,255,.4)}
+  .compare h3{margin:0 0 6px;font-size:1.3rem}
+  .compare .tag{font-size:.82rem;color:var(--muted);margin-bottom:22px;display:block}
+  .compare ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .compare li{display:flex;gap:12px;color:#cfcfe6}
+  .compare li::before{content:"–";color:var(--muted);flex:none}
+  .compare.new li::before{content:"✓";color:var(--accent-2);font-weight:800}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s;position:relative}
+  .step{
+    padding:30px 26px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);
+    position:relative;counter-increment:s;transition:transform .3s,border-color .3s
+  }
+  .step:hover{transform:translateY(-8px);border-color:rgba(139,123,255,.5)}
+  .step::before{
+    content:"0" counter(s);font-family:var(--mono);font-weight:700;font-size:.95rem;display:block;margin-bottom:22px;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent
+  }
+  .step h3{margin:0 0 10px;font-size:1.15rem}
+  .step p{margin:0;color:var(--muted);font-size:.95rem}
+
+  /* features */
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .card{
+    padding:34px 30px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);
+    transition:transform .3s,border-color .3s,background .3s;position:relative;overflow:hidden
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(139,123,255,.16),transparent 60%);
+    opacity:0;transition:opacity .3s;pointer-events:none
+  }
+  .card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.2)}
+  .card:hover::after{opacity:1}
+  .icon{
+    width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:22px;
+    background:rgba(139,123,255,.14);border:1px solid rgba(139,123,255,.3);font-size:1.5rem
+  }
+  .card:nth-child(2) .icon,.card:nth-child(5) .icon{background:rgba(56,214,196,.12);border-color:rgba(56,214,196,.3)}
+  .card:nth-child(3) .icon,.card:nth-child(6) .icon{background:rgba(255,122,198,.12);border-color:rgba(255,122,198,.3)}
+  .card h3{margin:0 0 10px;font-size:1.15rem}
+  .card p{margin:0;color:var(--muted);font-size:.96rem}
+
+  /* demo */
+  .demo{background:var(--bg-soft)}
+  .demo-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:34px;align-items:stretch}
+  .prompt-list{display:grid;gap:12px;align-content:start}
+  .prompt-btn{
+    text-align:left;padding:18px 20px;border-radius:16px;background:var(--surface);border:1px solid var(--line);
+    transition:.25s;display:flex;gap:14px;align-items:flex-start
+  }
+  .prompt-btn:hover{border-color:rgba(139,123,255,.5)}
+  .prompt-btn.active{background:linear-gradient(120deg,rgba(139,123,255,.2),rgba(56,214,196,.1));border-color:rgba(139,123,255,.6)}
+  .prompt-btn em{font-style:normal;font-size:1.4rem;line-height:1.3}
+  .prompt-btn strong{display:block;font-size:1rem;margin-bottom:2px}
+  .prompt-btn span{font-size:.88rem;color:var(--muted)}
+  .preview{
+    border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:var(--shadow);min-height:380px
+  }
+  .preview .win-bar span{flex:1}
+  .preview-body{padding:28px;flex:1;display:flex;flex-direction:column;gap:18px}
+  .quote{padding:16px 18px;border-radius:14px;background:rgba(139,123,255,.14);border:1px solid rgba(139,123,255,.3);font-size:.95rem;min-height:84px}
+  .result{flex:1;border-radius:14px;border:1px dashed var(--line);padding:22px;display:grid;place-items:center;background:rgba(0,0,0,.18);transition:opacity .4s}
+  .result.fade{opacity:0}
+  .mini{width:100%;max-width:340px}
+  .mini .row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:8px;font-size:.9rem}
+  .mini .row.done{text-decoration:line-through;color:var(--muted)}
+  .mini .chk{width:16px;height:16px;border-radius:5px;border:2px solid var(--accent);flex:none}
+  .mini .row.done .chk{background:var(--accent-2);border-color:var(--accent-2)}
+  .mini .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 14px}
+  .mini .bar i{display:block;height:100%;background:var(--grad);border-radius:6px}
+  .mini .big{font-size:2.2rem;font-weight:800;letter-spacing:-.03em}
+  .mini .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mini .tile{padding:16px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center;font-size:.85rem;color:var(--muted)}
+  .mini .tile b{display:block;color:var(--text);font-size:1.2rem}
+
+  /* tips */
+  .tips{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .tip{display:flex;gap:18px;padding:28px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+  .tip .num{
+    flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;
+    background:var(--grad);color:#0b0b14
+  }
+  .tip h3{margin:0 0 6px;font-size:1.08rem}
+  .tip p{margin:0;color:var(--muted);font-size:.95rem}
+  .note{
+    margin-top:26px;padding:22px 26px;border-radius:var(--radius);border:1px solid rgba(255,190,80,.35);background:rgba(255,190,80,.07);color:#ffe1a8;font-size:.96rem
+  }
+
+  /* faq */
+  .faq{background:var(--bg-soft)}
+  .faq-list{max-width:800px;margin-inline:auto;display:grid;gap:12px}
+  .faq-item{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+  .faq-q{
+    width:100%;text-align:left;background:none;border:0;padding:22px 26px;font-weight:600;font-size:1.05rem;display:flex;justify-content:space-between;gap:16px;align-items:center
+  }
+  .faq-q::after{content:"+";font-size:1.5rem;color:var(--accent);transition:transform .3s;flex:none}
+  .faq-item.open .faq-q::after{transform:rotate(45deg)}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .faq-a p{margin:0;padding:0 26px 24px;color:var(--muted)}
+
+  /* cta */
+  .cta{padding:120px 0}
+  .cta-box{
+    text-align:center;padding:80px 30px;border-radius:32px;position:relative;overflow:hidden;border:1px solid rgba(139,123,255,.4);
+    background:radial-gradient(800px circle at 20% 0%,rgba(139,123,255,.35),transparent 60%),radial-gradient(700px circle at 90% 100%,rgba(56,214,196,.28),transparent 60%),var(--surface)
+  }
+  .cta-box h2{max-width:14em;margin-inline:auto}
+  .cta-box p{color:var(--muted);max-width:30em;margin:0 auto 34px;font-size:1.08rem}
+  .cta-box .cta-row{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:38px 0;color:var(--muted);font-size:.9rem}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.left{transform:translateX(-40px)}
+  .reveal.right{transform:translateX(40px)}
+  .reveal.left.in,.reveal.right.in{transform:none}
+
+  #toTop{
+    position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surface);
+    opacity:0;pointer-events:none;transform:translateY(10px);transition:.3s;z-index:90;font-size:1.1rem
+  }
+  #toTop.show{opacity:1;pointer-events:auto;transform:none}
+
+  /* responsive */
+  @media (max-width:980px){
+    section{padding:84px 0}
+    .hero{padding:140px 0 80px}
+    .hero-grid,.demo-wrap,.about-grid{grid-template-columns:1fr}
+    .window{transform:none}
+    .steps{grid-template-columns:1fr 1fr}
+    .features{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:720px){
+    .menu-btn{display:block}
+    .nav-cta{display:none}
+    .nav-links{
+      position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:rgba(11,11,20,.96);backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--line);max-height:0;overflow:hidden;transition:max-height .4s ease
+    }
+    .nav-links.open{max-height:360px}
+    .nav-links li a{display:block;padding:16px 6%}
+    .steps,.features,.tips{grid-template-columns:1fr}
+    .stats{gap:28px}
+    .cta-box{padding:56px 22px}
+    .win-body{padding:16px;min-height:300px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{animation:none!important;transition-duration:.01ms!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header id="header">
+  <div class="container nav">
+    <a href="#top" class="logo"><i>&lt;/&gt;</i> 바이브코딩</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about">소개</a></li>
+      <li><a href="#how">작동 방식</a></li>
+      <li><a href="#why">장점</a></li>
+      <li><a href="#demo">체험</a></li>
+      <li><a href="#tips">활용 팁</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a href="#start" class="btn primary sm nav-cta">시작하기</a>
+    <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
+    <div class="container hero-grid">
+      <div>
+        <div class="badge reveal"><b></b> 개발의 새로운 방식, Vibe Coding</div>
+        <h1 class="reveal" style="--d:.08s">코드를 쓰는 대신,<br><span class="grad-text">분위기(Vibe)</span>를 말하세요.</h1>
+        <p class="lead reveal" style="--d:.16s">바이브 코딩은 만들고 싶은 것을 자연어로 설명하면 AI가 코드를 작성하고, 사람은 결과를 보며 방향을 잡아가는 개발 방식입니다. 아이디어에서 동작하는 화면까지, 몇 분이면 충분합니다.</p>
+        <div class="cta-row reveal" style="--d:.24s">
+          <a href="#start" class="btn primary">지금 시작하기 →</a>
+          <a href="#demo" class="btn">체험해 보기</a>
+        </div>
+        <div class="stats reveal" style="--d:.32s">
+          <div><strong data-count="10" data-suffix="배">0</strong><span>빨라지는 프로토타이핑</span></div>
+          <div><strong data-count="0" data-suffix="줄">0</strong><span>직접 써야 하는 문법 암기</span></div>
+          <div><strong data-count="24" data-suffix="/7">0</strong><span>언제든 대화하는 페어 파트너</span></div>
+        </div>
+      </div>
+
+      <div class="reveal right" style="--d:.2s">
+        <div class="window" aria-hidden="true">
+          <div class="win-bar"><i></i><i></i><i></i><span>vibe-session</span></div>
+          <div class="win-body" id="heroChat">
+            <div class="msg me" data-step="1"><small>YOU</small><span id="typed" class="caret"></span></div>
+            <div class="msg ai" data-step="2">
+              <small>AI</small>
+              투두 앱을 만들게요. 완료 처리와 삭제, 로컬 저장까지 넣을게요.
+              <div class="code">
+                <span class="k">const</span> <span class="f">addTodo</span> = (text) =&gt; {<br>
+                &nbsp;&nbsp;todos.<span class="f">push</span>({ text, done: <span class="k">false</span> });<br>
+                &nbsp;&nbsp;<span class="f">save</span>(); <span class="f">render</span>();<br>
+                };<br>
+                <span class="c">// ...화면, 스타일, 저장 로직 생성 완료</span>
+              </div>
+            </div>
+            <div class="msg ai" data-step="3"><small>AI</small>완성됐어요! 미리보기를 확인해 보세요.<div class="done">● 빌드 성공 · 0.8s</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="sec-head center reveal">
+        <div class="eyebrow">What is it</div>
+        <h2>바이브 코딩이란 무엇일까요?</h2>
+        <p>2025년 초 AI 연구자 안드레이 카파시가 대중화한 표현으로, 코드를 한 줄씩 직접 짜기보다 AI에게 의도를 전달하고 결과물을 다듬어 가는 개발 스타일을 말합니다.</p>
+      </div>
+      <div class="about-grid">
+        <div class="compare reveal left">
+          <h3>전통적인 개발</h3>
+          <span class="tag">문법과 구조를 먼저 익혀야 하는 방식</span>
+          <ul>
+            <li>언어·프레임워크 문법을 학습하고 암기</li>
+            <li>환경 설정과 보일러플레이트에 많은 시간 소요</li>
+            <li>작은 프로토타입도 며칠씩 걸리는 경우가 많음</li>
+            <li>비개발자에게 높은 진입 장벽</li>
+          </ul>
+        </div>
+        <div class="compare new reveal right">
+          <h3 class="grad-text">바이브 코딩</h3>
+          <span class="tag">의도와 결과에 집중하는 방식</span>
+          <ul>
+            <li>원하는 결과를 일상 언어로 설명</li>
+            <li>AI가 초안 코드를 즉시 생성하고 실행</li>
+            <li>결과를 보며 “여기 더 크게”처럼 대화로 수정</li>
+            <li>기획자·디자이너·창업가도 직접 제품을 시도</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div class="eyebrow">How it works</div>
+        <h2>네 단계면 아이디어가 동작합니다</h2>
+        <p>복잡한 도구 없이, 대화의 흐름 그대로 반복하며 완성도를 높여 갑니다.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal" style="--d:0s"><h3>설명하기</h3><p>만들고 싶은 서비스의 목적, 대상, 분위기를 편하게 적어 주세요.</p></div>
+        <div class="step reveal" style="--d:.1s"><h3>생성하기</h3><p>AI가 화면과 기능을 갖춘 첫 번째 버전을 만들어 줍니다.</p></div>
+        <div class="step reveal" style="--d:.2s"><h3>확인하기</h3><p>직접 실행해 보고 마음에 드는 점과 아쉬운 점을 살펴봅니다.</p></div>
+        <div class="step reveal" style="--d:.3s"><h3>다듬기</h3><p>피드백을 말로 전달하면 AI가 수정합니다. 만족할 때까지 반복하세요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section id="why" style="padding-top:20px">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Why vibe coding</div>
+        <h2>바이브 코딩이 주는 여섯 가지 변화</h2>
+      </div>
+      <div class="features">
+        <div class="card reveal"><div class="icon">⚡</div><h3>압도적인 속도</h3><p>아이디어 검증용 프로토타입을 몇 시간이 아닌 몇 분 단위로 만들어 볼 수 있습니다.</p></div>
+        <div class="card reveal" style="--d:.08s"><div class="icon">🎯</div><h3>본질에 집중</h3><p>문법 대신 “무엇을, 왜 만들까”에 시간을 쓰고 사용자 경험을 고민하세요.</p></div>
+        <div class="card reveal" style="--d:.16s"><div class="icon">🌱</div><h3>낮은 진입 장벽</h3><p>코딩 경험이 적어도 직접 도구를 만들고, 업무를 자동화할 수 있습니다.</p></div>
+        <div class="card reveal"><div class="icon">🔁</div><h3>빠른 반복</h3><p>수정 요청이 곧 코드 수정입니다. 시도와 피드백 사이의 간격이 짧아집니다.</p></div>
+        <div class="card reveal" style="--d:.08s"><div class="icon">📚</div><h3>학습 파트너</h3><p>생성된 코드를 읽고 질문하며 배울 수 있어 실전형 학습에도 좋습니다.</p></div>
+        <div class="card reveal" style="--d:.16s"><div class="icon">🤝</div><h3>협업의 확장</h3><p>기획·디자인·개발이 같은 결과물을 보고 같은 언어로 이야기할 수 있습니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="demo" id="demo">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Try it</div>
+        <h2>이런 한 문장이 앱이 됩니다</h2>
+        <p>예시를 선택해 보세요. 프롬프트가 입력되고 결과 화면이 만들어지는 과정을 간단히 보여 드립니다.</p>
+      </div>
+      <div class="demo-wrap">
+        <div class="prompt-list reveal left" id="promptList">
+          <button class="prompt-btn active" data-i="0"><em>✅</em><div><strong>할 일 관리</strong><span>간단한 체크리스트 앱</span></div></button>
+          <button class="prompt-btn" data-i="1"><em>⏱️</em><div><strong>진행률 대시보드</strong><span>목표 달성률을 한눈에</span></div></button>
+          <button class="prompt-btn" data-i="2"><em>🧮</em><div><strong>팁 계산기</strong><span>더치페이 금액 계산</span></div></button>
+        </div>
+        <div class="preview reveal right">
+          <div class="win-bar"><i></i><i></i><i></i><span>preview</span></div>
+          <div class="preview-body">
+            <div class="quote"><span id="demoText" class="caret"></span></div>
+            <div class="result" id="demoResult"><div class="mini" id="demoMini"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIPS -->
+  <section id="tips">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Best practices</div>
+        <h2>더 잘 쓰기 위한 네 가지 습관</h2>
+      </div>
+      <div class="tips">
+        <div class="tip reveal"><div class="num">1</div><div><h3>작게 시작하고 조금씩 키우기</h3><p>한 번에 모든 기능을 요청하기보다 핵심 기능부터 만들고 단계적으로 추가하세요.</p></div></div>
+        <div class="tip reveal" style="--d:.08s"><div class="num">2</div><div><h3>구체적으로 설명하기</h3><p>대상 사용자, 화면 구성, 색감, 예시 데이터를 알려 줄수록 결과가 정확해집니다.</p></div></div>
+        <div class="tip reveal"><div class="num">3</div><div><h3>자주 실행하고 확인하기</h3><p>생성 직후 바로 동작을 확인하고, 이상한 부분은 에러 메시지와 함께 전달하세요.</p></div></div>
+        <div class="tip reveal" style="--d:.08s"><div class="num">4</div><div><h3>버전을 저장해 두기</h3><p>잘 되는 상태를 자주 저장해 두면 언제든 안전하게 되돌아갈 수 있습니다.</p></div></div>
+      </div>
+      <div class="note reveal"><strong>⚠ 기억해 주세요.</strong> AI가 만든 코드도 검토가 필요합니다. 결제·개인정보·보안이 걸린 서비스는 반드시 전문가의 리뷰와 테스트를 거친 뒤 공개하세요.</div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <div class="sec-head center reveal">
+        <div class="eyebrow">FAQ</div>
+        <h2>자주 묻는 질문</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item reveal">
+          <button class="faq-q" aria-expanded="false">코딩을 전혀 몰라도 할 수 있나요?</button>
+          <div class="faq-a"><p>간단한 도구나 개인용 프로젝트는 가능합니다. 다만 규모가 커지거나 서비스로 운영하려면 기본 개념을 익혀 두는 편이 훨씬 수월합니다. AI와 대화하며 자연스럽게 배워 갈 수도 있습니다.</p></div>
+        </div>
+        <div class="faq-item reveal" style="--d:.05s">
+          <button class="faq-q" aria-expanded="false">개발자의 일자리를 대체하나요?</button>
+          <div class="faq-a"><p>반복적인 작성 작업은 줄어들지만, 문제를 정의하고 구조를 설계하고 품질을 책임지는 역할은 여전히 중요합니다. 개발자에게는 생산성을 높이는 강력한 도구가 됩니다.</p></div>
+        </div>
+        <div class="faq-item reveal" style="--d:.1s">
+          <button class="faq-q" aria-expanded="false">생성된 코드를 그대로 써도 안전한가요?</button>
+          <div class="faq-a"><p>그대로 신뢰하기보다는 직접 실행해 보고 읽어 보며 검증하세요. 특히 보안, 개인정보, 결제와 관련된 부분은 꼼꼼한 리뷰와 테스트가 필요합니다.</p></div>
+        </div>
+        <div class="faq-item reveal" style="--d:.15s">
+          <button class="faq-q" aria-expanded="false">어떤 도구로 시작하면 좋을까요?</button>
+          <div class="faq-a"><p>대화형 AI 어시스턴트나 AI 코딩 도구 중 사용하기 편한 것을 하나 골라 작은 프로젝트(할 일 앱, 계산기, 소개 페이지)부터 만들어 보세요. 도구보다 꾸준한 연습이 중요합니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="start">
+    <div class="container">
+      <div class="cta-box reveal">
+        <h2>머릿속 아이디어를 <span class="grad-text">오늘</span> 만들어 보세요</h2>
+        <p>첫 프롬프트 한 줄이면 충분합니다. 지금 떠오르는 작은 아이디어부터 시작해 보세요.</p>
+        <div class="cta-row">
+          <a href="#demo" class="btn primary">예시 다시 보기 →</a>
+          <a href="#about" class="btn">개념 다시 읽기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot">
+    <div class="logo"><i>&lt;/&gt;</i> 바이브코딩</div>
+    <div>© 2026 Vibe Coding Guide. 말로 만드는 소프트웨어.</div>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="맨 위로">↑</button>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function(s,c){return (c||document).querySelector(s)};
+  var $$ = function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+  /* header, progress, to-top */
+  var header = $('#header'), progress = $('#progress'), toTop = $('#toTop');
+  function onScroll(){
+    var y = window.scrollY || document.documentElement.scrollTop;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    header.classList.toggle('scrolled', y > 20);
+    progress.style.width = (h > 0 ? (y / h) * 100 : 0) + '%';
+    toTop.classList.toggle('show', y > 600);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  toTop.addEventListener('click', function(){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+
+  /* mobile menu */
+  var menuBtn = $('#menuBtn'), navLinks = $('#navLinks');
+  function closeMenu(){navLinks.classList.remove('open');menuBtn.classList.remove('open');menuBtn.setAttribute('aria-expanded','false')}
+  menuBtn.addEventListener('click', function(){
+    var open = navLinks.classList.toggle('open');
+    menuBtn.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open);
+  });
+  $$('a', navLinks).forEach(function(a){a.addEventListener('click', closeMenu)});
+
+  /* reveal on scroll */
+  var revealEls = $$('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:.15, rootMargin:'0px 0px -40px 0px'});
+    revealEls.forEach(function(el){io.observe(el)});
+  } else {
+    revealEls.forEach(function(el){el.classList.add('in')});
+  }
+
+  /* active nav link */
+  var sections = $$('main section[id]');
+  var links = $$('a', navLinks);
+  if ('IntersectionObserver' in window) {
+    var so = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          links.forEach(function(a){a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id)});
+        }
+      });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    sections.forEach(function(s){so.observe(s)});
+  }
+
+  /* counters */
+  function animateCount(el){
+    var target = parseInt(el.dataset.count, 10), suffix = el.dataset.suffix || '';
+    if (reduce || target === 0) { el.textContent = target + suffix; return; }
+    var start = null, dur = 1400;
+    function tick(t){
+      if (!start) start = t;
+      var p = Math.min((t - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  var counters = $$('[data-count]');
+  if ('IntersectionObserver' in window) {
+    var co = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting) { animateCount(e.target); co.unobserve(e.target); } });
+    }, {threshold:.6});
+    counters.forEach(function(c){co.observe(c)});
+  } else { counters.forEach(animateCount); }
+
+  /* typing helper */
+  function typeText(el, text, speed, done, token){
+    el.textContent = '';
+    var i = 0;
+    if (reduce) { el.textContent = text; if (done) done(); return; }
+    (function step(){
+      if (token && token.cancel) return;
+      if (i <= text.length) { el.textContent = text.slice(0, i++); setTimeout(step, speed); }
+      else if (done) done();
+    })();
+  }
+
+  /* hero chat sequence */
+  var heroText = '할 일을 체크하고 삭제할 수 있는 깔끔한 투두 앱을 만들어줘. 다크 모드로!';
+  var msgs = $$('#heroChat .msg');
+  function runHero(){
+    msgs.forEach(function(m){m.classList.remove('show')});
+    msgs[0].classList.add('show');
+    typeText($('#typed'), heroText, 38, function(){
+      $('#typed').classList.remove('caret');
+      setTimeout(function(){ msgs[1].classList.add('show');
+        setTimeout(function(){ msgs[2].classList.add('show');
+          setTimeout(function(){ $('#typed').classList.add('caret'); runHero(); }, 5200);
+        }, 1500);
+      }, 600);
+    });
+  }
+  setTimeout(runHero, 700);
+
+  /* demo */
+  var demos = [
+    {
+      text:'할 일을 추가하고 체크할 수 있는 간단한 투두 앱을 만들어줘.',
+      html:'<div class="row done"><span class="chk"></span>아침 운동</div><div class="row"><span class="chk"></span>기획서 초안 작성</div><div class="row"><span class="chk"></span>장보기</div><div class="row done"><span class="chk"></span>이메일 답장</div>'
+    },
+    {
+      text:'이번 달 목표 달성률을 보여주는 대시보드를 만들어줘.',
+      html:'<div class="big grad-text">72%</div><div class="bar"><i style="width:72%"></i></div><div class="tiles"><div class="tile"><b>18</b>완료</div><div class="tile"><b>7</b>남은 목표</div></div>'
+    },
+    {
+      text:'식사 금액과 인원수를 입력하면 팁과 1인당 금액을 계산해줘.',
+      html:'<div class="tiles"><div class="tile"><b>₩120,000</b>식사 금액</div><div class="tile"><b>4명</b>인원</div></div><div class="bar" style="margin-top:14px"><i style="width:100%"></i></div><div class="big grad-text">₩33,000</div><div style="color:var(--muted);font-size:.85rem">1인당 (팁 10% 포함)</div>'
+    }
+  ];
+  var demoText = $('#demoText'), demoMini = $('#demoMini'), demoResult = $('#demoResult');
+  var demoToken = {cancel:false};
+  function showDemo(i){
+    demoToken.cancel = true;
+    demoToken = {cancel:false};
+    var token = demoToken;
+    demoResult.classList.add('fade');
+    demoText.classList.add('caret');
+    typeText(demoText, demos[i].text, 28, function(){
+      if (token.cancel) return;
+      demoText.classList.remove('caret');
+      demoMini.innerHTML = demos[i].html;
+      demoResult.classList.remove('fade');
+    }, token);
+  }
+  var promptBtns = $$('.prompt-btn');
+  promptBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      promptBtns.forEach(function(x){x.classList.remove('active')});
+      b.classList.add('active');
+      showDemo(parseInt(b.dataset.i, 10));
+    });
+  });
+  var demoStarted = false;
+  if ('IntersectionObserver' in window) {
+    var dio = new IntersectionObserver(function(entries){
+      if (entries[0].isIntersecting && !demoStarted) { demoStarted = true; showDemo(0); dio.disconnect(); }
+    }, {threshold:.3});
+    dio.observe($('#demo'));
+  } else { showDemo(0); }
+
+  /* faq */
+  $$('.faq-item').forEach(function(item){
+    var q = $('.faq-q', item), a = $('.faq-a', item);
+    q.addEventListener('click', function(){
+      var open = item.classList.contains('open');
+      $$('.faq-item.open').forEach(function(o){
+        o.classList.remove('open'); $('.faq-a', o).style.maxHeight = null; $('.faq-q', o).setAttribute('aria-expanded','false');
+      });
+      if (!open) {
+        item.classList.add('open'); a.style.maxHeight = a.scrollHeight + 'px'; q.setAttribute('aria-expanded','true');
+      }
+    });
+  });
+
+  /* card spotlight */
+  $$('.card').forEach(function(c){
+    c.addEventListener('mousemove', function(e){
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+})();
+</script>
+</body>
+</html>
